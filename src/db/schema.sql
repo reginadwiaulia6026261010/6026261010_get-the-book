@@ -36,9 +36,13 @@ CREATE TABLE IF NOT EXISTS membership_documents (
   mime_type VARCHAR(100) NOT NULL,
   format VARCHAR(20) NOT NULL,
   size_bytes BIGINT NOT NULL,
+  file_data BYTEA,
   status VARCHAR(20) NOT NULL DEFAULT 'VALID',
   uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE membership_documents
+  ADD COLUMN IF NOT EXISTS file_data BYTEA;
 
 CREATE INDEX IF NOT EXISTS idx_membership_documents_user
   ON membership_documents(user_id);

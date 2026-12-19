@@ -37,7 +37,40 @@ function sendFile(res, filePath, contentType) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+function sendBuffer(res, buffer, contentType) {
+  if (res.writableEnded) return;
+  res.writeHead(200, {
+    "Content-Type": contentType || "application/octet-stream",
+    "Content-Length": buffer.length,
+  });
+  res.end(buffer);
+}
+
 function parseJsonBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    if (Buffer.isBuffer(req.body)) {
+      const str = req.body.toString("utf8").trim();
+      if (!str) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(str));
+      } catch (_) {
+        return Promise.reject(new HttpError(400, "Format JSON request body tidak valid."));
+      }
+    }
+    if (typeof req.body === "string") {
+      const str = req.body.trim();
+      if (!str) return Promise.resolve({});
+      try {
+        return Promise.resolve(JSON.parse(str));
+      } catch (_) {
+        return Promise.reject(new HttpError(400, "Format JSON request body tidak valid."));
+      }
+    }
+    if (typeof req.body === "object") {
+      return Promise.resolve(req.body);
+    }
+  }
+
   return new Promise((resolve, reject) => {
     const chunks = [];
     let totalBytes = 0;
@@ -91,6 +124,7 @@ module.exports = {
   applyCorsHeaders,
   sendJson,
   sendFile,
+  sendBuffer,
   parseJsonBody,
   extractBearerToken,
 };

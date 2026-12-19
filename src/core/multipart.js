@@ -127,10 +127,9 @@ async function handleImageUpload(req, subFolder, docLabel) {
   }
 
   const boundary = boundaryMatch[1] || boundaryMatch[2];
-  const rawBuffer = await readRawRequestBuffer(
-    req,
-    env.maxFileSizeBytes + MULTIPART_OVERHEAD_BYTES
-  );
+  const rawBuffer = Buffer.isBuffer(req.body)
+    ? req.body
+    : await readRawRequestBuffer(req, env.maxFileSizeBytes + MULTIPART_OVERHEAD_BYTES);
 
   const file = parseSingleFileFromMultipart(rawBuffer, boundary, "file");
   if (!file) {
@@ -181,8 +180,11 @@ async function handleImageUpload(req, subFolder, docLabel) {
     );
   }
 
-  // Simpan file biner ke disk (uploads/<subFolder>/)
-  const uploadDir = path.resolve(path.join(__dirname, "../../uploads", subFolder));
+  // Simpan file biner ke disk (di Vercel Serverless pakai /tmp agar tidak EROFS)
+  const baseUploadRoot = process.env.VERCEL
+    ? path.join("/tmp", "uploads")
+    : path.resolve(path.join(__dirname, "../../uploads"));
+  const uploadDir = path.join(baseUploadRoot, subFolder);
   fs.mkdirSync(uploadDir, { recursive: true });
 
   const safeUser = (req.session?.userId || "anon").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -197,6 +199,7 @@ async function handleImageUpload(req, subFolder, docLabel) {
     path: fullPath,
     mimetype: file.mimetype,
     size: file.size,
+    buffer: file.buffer,
   };
 }
 

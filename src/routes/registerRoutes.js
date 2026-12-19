@@ -4,7 +4,7 @@
  */
 
 const pool = require("../db/pool");
-const { parseJsonBody, sendJson, sendFile } = require("../core/httpHelpers");
+const { parseJsonBody, sendJson, sendFile, sendBuffer } = require("../core/httpHelpers");
 const { handleImageUpload } = require("../core/multipart");
 const { requireAuth, requireRole } = require("../middleware/authMiddleware");
 
@@ -171,7 +171,11 @@ function registerRoutes(router) {
       ctx.params.documentId,
       ctx.session
     );
-    sendFile(ctx.res, fileInfo.absolutePath, fileInfo.mimeType);
+    if (fileInfo.absolutePath) {
+      sendFile(ctx.res, fileInfo.absolutePath, fileInfo.mimeType);
+    } else {
+      sendBuffer(ctx.res, fileInfo.buffer, fileInfo.mimeType);
+    }
   });
 
   // Endpoint #7: POST /api/v1/membership/validation/submission

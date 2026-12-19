@@ -1,14 +1,9 @@
 /**
  * SOA Service #4: MembershipDocumentService
  * ------------------------------------------------------------
- * Tanggung jawab (Tugas 10):
- * - Upload KTP (POST /api/v1/membership/documents/ktp)
- * - Upload Selfie with KTP (POST /api/v1/membership/documents/selfie-ktp)
- * - Get Document Metadata & akses file untuk pratinjau aman
- *
- * Catatan desain Tugas 10:
- * File biner disimpan pada disk/storage (folder uploads/),
- * sedangkan PostgreSQL menyimpan metadata & referensi file.
+ * - Lokal : file biner disimpan di folder uploads/ + metadata di PostgreSQL
+ * - Vercel Serverless : file ditulis di /tmp/uploads/ + cadangan BYTEA di PostgreSQL
+ *   agar pratinjau gambar tetap tampil meskipun container serverless berganti.
  */
 
 const path = require("path");
@@ -45,12 +40,17 @@ async function saveDocumentMetadata(userId, documentType, file) {
   const documentId = `${prefix}-${String(seqRes.rows[0].num).padStart(3, "0")}`;
 
   const ext = path.extname(file.originalname).replace(".", "").toUpperCase() || "JPG";
-  const relativePath = path.relative(path.join(__dirname, "../.."), file.path);
+  const storedPath = process.env.VERCEL
+    ? file.path
+    : path.relative(path.join(__dirname, "../.."), file.path);
+
+  const fileDataBuffer =
+    file.buffer || (file.path && fs.existsSync(file.path) ? fs.readFileSync(file.path) : null);
 
   const result = await pool.query(
     `INSERT INTO membership_documents
-      (document_id, user_id, document_type, original_file_name, stored_file_name, stored_path, mime_type, format, size_bytes, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'VALID')
+      (document_id, user_id, document_type, original_file_name, stored_file_name, stored_path, mime_type, format, size_bytes, file_data, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'VALID')
      RETURNING document_id, user_id, document_type, original_file_name, mime_type, format, size_bytes, status, uploaded_at`,
     [
       documentId,
@@ -58,10 +58,11 @@ async function saveDocumentMetadata(userId, documentType, file) {
       documentType,
       file.originalname,
       file.filename,
-      relativePath,
+      storedPath,
       file.mimetype,
       ext,
       file.size,
+      fileDataBuffer,
     ]
   );
 
@@ -81,9 +82,11 @@ async function saveDocumentMetadata(userId, documentType, file) {
   };
 }
 
-async function getDocumentById(documentId) {
+async function getDocumentById(documentId, includeData = false) {
   const result = await pool.query(
-    `SELECT document_id, user_id, document_type, original_file_name, stored_path, mime_type, format, size_bytes, status, uploaded_at
+    `SELECT document_id, user_id, document_type, original_file_name, stored_path, mime_type, format, size_bytes, status, uploaded_at${
+      includeData ? ", file_data" : ""
+    }
      FROM membership_documents
      WHERE document_id = $1
      LIMIT 1`,
@@ -103,11 +106,12 @@ async function getDocumentById(documentId) {
     sizeBytes: Number(row.size_bytes),
     status: row.status,
     uploadedAt: row.uploaded_at,
+    fileData: row.file_data || null,
   };
 }
 
 async function getAuthorizedDocumentFile(documentId, session) {
-  const doc = await getDocumentById(documentId);
+  const doc = await getDocumentById(documentId, true);
   if (!doc) {
     throw new HttpError(404, "Dokumen tidak ditemukan.");
   }
@@ -115,12 +119,19 @@ async function getAuthorizedDocumentFile(documentId, session) {
     throw new HttpError(403, "Anda tidak berhak mengakses dokumen ini.");
   }
 
-  const absolutePath = path.resolve(path.join(__dirname, "../.."), doc.storedPath);
-  if (!fs.existsSync(absolutePath)) {
-    throw new HttpError(404, "File fisik dokumen tidak ditemukan di storage.");
+  const absolutePath = path.isAbsolute(doc.storedPath)
+    ? doc.storedPath
+    : path.resolve(path.join(__dirname, "../.."), doc.storedPath);
+
+  if (fs.existsSync(absolutePath)) {
+    return { absolutePath, buffer: null, mimeType: doc.mimeType, fileName: doc.fileName };
   }
 
-  return { absolutePath, mimeType: doc.mimeType, fileName: doc.fileName };
+  if (doc.fileData) {
+    return { absolutePath: null, buffer: doc.fileData, mimeType: doc.mimeType, fileName: doc.fileName };
+  }
+
+  throw new HttpError(404, "File fisik dokumen tidak ditemukan di storage.");
 }
 
 module.exports = {
