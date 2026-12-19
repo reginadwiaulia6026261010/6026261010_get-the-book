@@ -1,0 +1,15 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #12 Verify Application (APPROVED) -> 200"
+url: "{{baseUrl}}/admin/membership/applications/{{applicationId}}/verification"
+method: PATCH
+headers:
+  Authorization: Bearer {{adminToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "decision": "APPROVED",
+      "note": "Dokumen KTP dan foto verifikasi jelas dan sesuai."
+    }
+order: 4000

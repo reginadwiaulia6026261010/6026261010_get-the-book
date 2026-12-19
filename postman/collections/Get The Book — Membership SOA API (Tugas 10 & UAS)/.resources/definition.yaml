@@ -1,0 +1,9 @@
+$kind: collection
+description: Koleksi pengujian REST API SOA (7 Services, 13+ Endpoints) lengkap dengan skenario SUCCESS dan FAILED untuk UAS Pengembangan dan Penerapan Sistem.
+variables:
+  baseUrl: http://localhost:3000/api/v1
+  userToken: ""
+  adminToken: ""
+  ktpDocumentId: ""
+  selfieKtpDocumentId: ""
+  applicationId: ""

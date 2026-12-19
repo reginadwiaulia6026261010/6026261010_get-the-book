@@ -1,0 +1,7 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #3 Get Membership Status -> 200"
+url: "{{baseUrl}}/me/membership/status"
+method: GET
+headers:
+  Authorization: Bearer {{userToken}}
+order: 2000

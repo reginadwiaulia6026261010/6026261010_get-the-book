@@ -1,0 +1,7 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #1 Verify Session -> 200"
+url: "{{baseUrl}}/auth/session"
+method: GET
+headers:
+  Authorization: Bearer {{userToken}}
+order: 3000

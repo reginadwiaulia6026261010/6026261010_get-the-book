@@ -1,0 +1,31 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #8 Create Membership Application -> 201"
+url: "{{baseUrl}}/membership/applications"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "identity": {
+        "fullName": "Regina Dwi Aulia",
+        "nik": "1234567812345678"
+      },
+      "documents": {
+        "ktpDocumentId": "{{ktpDocumentId}}",
+        "selfieKtpDocumentId": "{{selfieKtpDocumentId}}"
+      },
+      "consent": {
+        "isAgreed": true,
+        "agreedAt": "2026-12-15T10:00:00+07:00"
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.data && json.data.applicationId) pm.collectionVariables.set('applicationId', json.data.applicationId);
+    language: text/javascript
+order: 1000

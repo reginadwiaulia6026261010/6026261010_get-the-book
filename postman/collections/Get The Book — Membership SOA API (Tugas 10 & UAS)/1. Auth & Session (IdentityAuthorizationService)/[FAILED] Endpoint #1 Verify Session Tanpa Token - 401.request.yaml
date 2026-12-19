@@ -1,0 +1,5 @@
+$kind: http-request
+name: "[FAILED] Endpoint #1 Verify Session Tanpa Token -> 401"
+url: "{{baseUrl}}/auth/session"
+method: GET
+order: 4000

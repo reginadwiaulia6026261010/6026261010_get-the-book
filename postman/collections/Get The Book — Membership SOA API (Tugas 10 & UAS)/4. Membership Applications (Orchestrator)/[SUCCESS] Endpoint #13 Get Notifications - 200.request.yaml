@@ -1,0 +1,7 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #13 Get Notifications -> 200"
+url: "{{baseUrl}}/me/notifications"
+method: GET
+headers:
+  Authorization: Bearer {{userToken}}
+order: 5000

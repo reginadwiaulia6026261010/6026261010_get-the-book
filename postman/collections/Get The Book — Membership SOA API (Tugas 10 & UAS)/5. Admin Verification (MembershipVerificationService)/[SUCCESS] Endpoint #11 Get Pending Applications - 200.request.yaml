@@ -1,0 +1,11 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #11 Get Pending Applications -> 200"
+url: "{{baseUrl}}/admin/membership/applications?status=PENDING&page=1&limit=20"
+method: GET
+headers:
+  Authorization: Bearer {{adminToken}}
+queryParams:
+  status: PENDING
+  page: "1"
+  limit: "20"
+order: 3000

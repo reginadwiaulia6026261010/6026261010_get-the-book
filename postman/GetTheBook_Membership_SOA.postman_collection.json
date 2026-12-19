@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "Get The Book — Membership SOA API (Tugas 10 & UAS)",
+    "description": "Koleksi pengujian REST API SOA (7 Services, 13+ Endpoints) lengkap dengan skenario SUCCESS dan FAILED untuk UAS Pengembangan dan Penerapan Sistem.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "userToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "ktpDocumentId", "value": "" },
+    { "key": "selfieKtpDocumentId", "value": "" },
+    { "key": "applicationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth & Session (IdentityAuthorizationService)",
+      "item": [
+        {
+          "name": "[SUCCESS] Sign Up / Registrasi Pengguna Baru -> 201",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Budi Santoso\",\n  \"username\": \"budisantoso\",\n  \"email\": \"budi@getthebook.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "[FAILED] Sign Up Username/Email Duplikat -> 409",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Regina Duplikat\",\n  \"username\": \"regina22its\",\n  \"email\": \"reginadwiaulia22@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "[SUCCESS] Sign In Pengguna (regina22its) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.accessToken) pm.collectionVariables.set('userToken', json.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"regina22its\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "[FAILED] Login Password Salah -> 401",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"regina22its\",\n  \"password\": \"salah123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #1 Verify Session -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/auth/session"
+          }
+        },
+        {
+          "name": "[FAILED] Endpoint #1 Verify Session Tanpa Token -> 401",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/session"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Profile & Status (ProfileService)",
+      "item": [
+        {
+          "name": "[SUCCESS] Endpoint #2 Get Profile -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/me/profile"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #3 Get Membership Status -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/me/membership/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Validation & Documents (Validation & Document Service)",
+      "item": [
+        {
+          "name": "[SUCCESS] Endpoint #4 Validate Identity (NIK 16 digit) -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Regina Dwi Aulia\",\n  \"nik\": \"1234567812345678\"\n}"
+            },
+            "url": "{{baseUrl}}/membership/validation/identity"
+          }
+        },
+        {
+          "name": "[FAILED] Endpoint #4 Validate Identity (NIK < 16 digit) -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Regina Dwi Aulia\",\n  \"nik\": \"12345678901011\"\n}"
+            },
+            "url": "{{baseUrl}}/membership/validation/identity"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #5 Upload KTP (JPG/PNG <= 5MB) -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.documentId) pm.collectionVariables.set('ktpDocumentId', json.data.documentId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/membership/documents/ktp",
+            "description": "Pilih file JPG/PNG <= 5MB untuk uji 201, file .pdf untuk uji 415, atau file > 5MB untuk uji 413."
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #6 Upload Selfie dengan KTP -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.documentId) pm.collectionVariables.set('selfieKtpDocumentId', json.data.documentId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/membership/documents/selfie-ktp"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #7 Validate Submission -> 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": {\n    \"fullName\": \"Regina Dwi Aulia\",\n    \"nik\": \"1234567812345678\"\n  },\n  \"documents\": {\n    \"ktpDocumentId\": \"{{ktpDocumentId}}\",\n    \"selfieKtpDocumentId\": \"{{selfieKtpDocumentId}}\"\n  },\n  \"consent\": {\n    \"isAgreed\": true,\n    \"agreedAt\": \"2026-12-15T10:00:00+07:00\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/membership/validation/submission"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Membership Applications (Orchestrator)",
+      "item": [
+        {
+          "name": "[SUCCESS] Endpoint #8 Create Membership Application -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.applicationId) pm.collectionVariables.set('applicationId', json.data.applicationId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": {\n    \"fullName\": \"Regina Dwi Aulia\",\n    \"nik\": \"1234567812345678\"\n  },\n  \"documents\": {\n    \"ktpDocumentId\": \"{{ktpDocumentId}}\",\n    \"selfieKtpDocumentId\": \"{{selfieKtpDocumentId}}\"\n  },\n  \"consent\": {\n    \"isAgreed\": true,\n    \"agreedAt\": \"2026-12-15T10:00:00+07:00\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/membership/applications"
+          }
+        },
+        {
+          "name": "[FAILED] Endpoint #8 Duplicate Application -> 409 Conflict",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{userToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": {\n    \"fullName\": \"Regina Dwi Aulia\",\n    \"nik\": \"1234567812345678\"\n  },\n  \"documents\": {\n    \"ktpDocumentId\": \"{{ktpDocumentId}}\",\n    \"selfieKtpDocumentId\": \"{{selfieKtpDocumentId}}\"\n  },\n  \"consent\": {\n    \"isAgreed\": true,\n    \"agreedAt\": \"2026-12-15T10:00:00+07:00\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/membership/applications"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #9 Get My Latest Application -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/me/membership/applications/latest"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #10 Get Application Detail -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/membership/applications/{{applicationId}}"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #13 Get Notifications -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/me/notifications"
+          }
+        },
+        {
+          "name": "[SUCCESS] Batalkan Verifikasi / Hapus Membership -> 200",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/me/membership"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin Verification (MembershipVerificationService)",
+      "item": [
+        {
+          "name": "[SUCCESS] Login Khusus Admin (/auth/admin/login) -> 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.accessToken) pm.collectionVariables.set('adminToken', json.data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/admin/login"
+          }
+        },
+        {
+          "name": "[FAILED] Login Portal Admin pakai Akun User Biasa -> 403",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"regina22its\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/admin/login"
+          }
+        },
+        {
+          "name": "[FAILED] Endpoint #11 Akses Admin pakai Token User Biasa -> 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+            "url": "{{baseUrl}}/admin/membership/applications?status=PENDING"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #11 Get Pending Applications -> 200",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/membership/applications?status=PENDING&page=1&limit=20"
+          }
+        },
+        {
+          "name": "[SUCCESS] Endpoint #12 Verify Application (APPROVED) -> 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"note\": \"Dokumen KTP dan foto verifikasi jelas dan sesuai.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/membership/applications/{{applicationId}}/verification"
+          }
+        }
+      ]
+    }
+  ]
+}

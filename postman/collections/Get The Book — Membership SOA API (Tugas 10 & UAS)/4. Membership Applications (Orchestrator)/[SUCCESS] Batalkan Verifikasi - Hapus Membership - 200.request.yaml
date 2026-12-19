@@ -1,0 +1,7 @@
+$kind: http-request
+name: "[SUCCESS] Batalkan Verifikasi / Hapus Membership -> 200"
+url: "{{baseUrl}}/me/membership"
+method: DELETE
+headers:
+  Authorization: Bearer {{userToken}}
+order: 6000

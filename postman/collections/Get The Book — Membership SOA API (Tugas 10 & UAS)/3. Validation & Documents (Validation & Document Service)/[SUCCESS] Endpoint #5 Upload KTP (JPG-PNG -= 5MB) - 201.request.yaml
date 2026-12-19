@@ -1,0 +1,21 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #5 Upload KTP (JPG/PNG <= 5MB) -> 201"
+description: Pilih file JPG/PNG <= 5MB untuk uji 201, file .pdf untuk uji 415, atau file > 5MB untuk uji 413.
+url: "{{baseUrl}}/membership/documents/ktp"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - ""
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.data && json.data.documentId) pm.collectionVariables.set('ktpDocumentId', json.data.documentId);
+    language: text/javascript
+order: 3000

@@ -1,0 +1,20 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #6 Upload Selfie dengan KTP -> 201"
+url: "{{baseUrl}}/membership/documents/selfie-ktp"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - ""
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.data && json.data.documentId) pm.collectionVariables.set('selfieKtpDocumentId', json.data.documentId);
+    language: text/javascript
+order: 4000

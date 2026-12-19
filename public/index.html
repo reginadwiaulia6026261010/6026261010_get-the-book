@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get The Book — Pengajuan Membership</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- ================= USER AUTH SCREEN (SIGN IN & SIGN UP) ================= -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="brand-dark">Get</span> <span class="brand-muted">The Book</span>
+      </div>
+
+      <!-- Tab Switcher: Sign In | Sign Up -->
+      <div class="auth-tabs" role="tablist" aria-label="Pilihan Masuk atau Daftar">
+        <button type="button" class="auth-tab active" id="tab-signin" role="tab" aria-selected="true">
+          Sign In
+        </button>
+        <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false">
+          Sign Up
+        </button>
+      </div>
+
+      <!-- Shared Auth Error Alert -->
+      <div id="login-error" class="alert-banner alert-error hidden" role="alert" style="margin-top:0; margin-bottom:16px;">
+        <span class="alert-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <div>
+          <strong class="alert-title" id="login-error-title">Autentikasi gagal</strong>
+          <p class="alert-desc" id="login-error-text">Username atau kata sandi tidak valid.</p>
+        </div>
+      </div>
+
+      <!-- SIGN IN PANEL -->
+      <div id="panel-signin">
+        <h1 class="login-title">Masuk ke Akun Anda</h1>
+        <p class="login-subtitle">Kelola profil dan pengajuan membership perpustakaan Get The Book.</p>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="login-username" class="form-label">Username atau Email</label>
+            <input type="text" id="login-username" class="form-input" placeholder="contoh: regina22its" autocomplete="username" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="login-password" class="form-label">Kata Sandi</label>
+            <input type="password" id="login-password" class="form-input" placeholder="Masukkan kata sandi" autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <p class="auth-switch-text">
+          Belum punya akun?
+          <button type="button" class="auth-link-btn" id="goto-signup">Sign Up sekarang</button>
+        </p>
+
+        <div class="auth-hint">
+          Akun bawaan: <code>regina22its</code> / <code>password123</code>
+        </div>
+      </div>
+
+      <!-- SIGN UP PANEL -->
+      <div id="panel-signup" class="hidden">
+        <h1 class="login-title">Buat Akun Baru</h1>
+        <p class="login-subtitle">Daftar gratis untuk mulai menggunakan layanan perpustakaan digital.</p>
+
+        <form id="signup-form" class="login-form" novalidate>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="signup-fullname" class="form-label">Nama Lengkap</label>
+            <input type="text" id="signup-fullname" class="form-input" placeholder="contoh: Budi Santoso" autocomplete="name" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="signup-username" class="form-label">Username</label>
+            <input type="text" id="signup-username" class="form-input" placeholder="contoh: budisantoso" autocomplete="username" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="signup-email" class="form-label">Email</label>
+            <input type="email" id="signup-email" class="form-input" placeholder="contoh: budi@email.com" autocomplete="email" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="signup-password" class="form-label">Kata Sandi</label>
+            <input type="password" id="signup-password" class="form-input" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="signup-confirm" class="form-label">Konfirmasi Kata Sandi</label>
+            <input type="password" id="signup-confirm" class="form-input" placeholder="Ulangi kata sandi" autocomplete="new-password" required />
+          </div>
+          <button type="submit" id="signup-submit-btn" class="btn btn-primary btn-block">Sign Up</button>
+        </form>
+
+        <p class="auth-switch-text">
+          Sudah punya akun?
+          <button type="button" class="auth-link-btn" id="goto-signin">Sign In di sini</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEDICATED ADMIN LOGIN SCREEN (/admin) ================= -->
+  <section id="admin-login-screen" class="login-screen admin-login-screen hidden">
+    <div class="login-card admin-login-card">
+      <div class="admin-portal-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        PORTAL ADMIN VERIFIKATOR
+      </div>
+
+      <div class="login-brand" style="margin-bottom:12px;">
+        <span class="brand-dark">Get</span> <span class="brand-muted">The Book</span>
+      </div>
+      <h1 class="login-title">Masuk sebagai Admin</h1>
+      <p class="login-subtitle">Halaman khusus Admin Perpustakaan untuk meninjau dan memverifikasi pengajuan membership.</p>
+
+      <div id="admin-login-error" class="alert-banner alert-error hidden" role="alert" style="margin-top:0; margin-bottom:16px;">
+        <span class="alert-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <div>
+          <strong class="alert-title">Login Admin gagal</strong>
+          <p class="alert-desc" id="admin-login-error-text">Kredensial Admin tidak valid.</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="login-form" novalidate>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="admin-username" class="form-label">Username atau Email Admin</label>
+          <input type="text" id="admin-username" class="form-input" placeholder="contoh: admin" autocomplete="username" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="admin-password" class="form-label">Kata Sandi Admin</label>
+          <input type="password" id="admin-password" class="form-input" placeholder="Masukkan kata sandi admin" autocomplete="current-password" required />
+        </div>
+        <button type="submit" id="admin-login-submit-btn" class="btn btn-primary btn-block">Masuk ke Portal Admin</button>
+      </form>
+
+      <div class="auth-hint" style="margin-top:18px;">
+        Akun Admin bawaan: <code>admin</code> / <code>admin123</code>
+      </div>
+
+      <p class="auth-switch-text" style="margin-top:14px;">
+        <a href="/" class="auth-link-btn">← Kembali ke halaman Pengguna</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-dark">Get</span> <span class="brand-muted">The Book</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu Utama">
+        <div class="nav-section">
+          <div class="nav-section-title">MENU UTAMA</div>
+          <button type="button" class="nav-item" data-nav="beranda">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+            <span>Beranda</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="katalog">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span>Katalog Buku</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="library">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+            </span>
+            <span>Library</span>
+          </button>
+          <button type="button" class="nav-item active" data-nav="profil" id="nav-profil-item">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+            </span>
+            <span>Profil Saya</span>
+          </button>
+          <button type="button" class="nav-item hidden" data-nav="admin" id="nav-admin-item">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span>Verifikasi Admin</span>
+            <span class="nav-badge hidden" id="admin-pending-badge">0</span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">PENGATURAN</div>
+          <button type="button" class="nav-item" data-nav="akun">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </span>
+            <span>Akun</span>
+          </button>
+          <button type="button" class="nav-item" id="btn-logout">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            </span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-mode-pill" id="api-mode-indicator" title="Status koneksi API">
+          <span class="api-dot"></span>
+          <span id="api-mode-text">Mode Preview (Mock)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Buka menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb">
+            Beranda / Profil Saya / Profil Saya
+          </nav>
+        </div>
+
+        <div class="topbar-right">
+          <div class="notif-wrapper">
+            <button type="button" class="notif-btn" id="notif-toggle-btn" aria-label="Notifikasi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notif-dot hidden" id="notif-dot"></span>
+            </button>
+            <div class="notif-dropdown hidden" id="notif-dropdown">
+              <div class="notif-header">
+                <span>Notifikasi</span>
+                <span class="notif-count" id="notif-count">0</span>
+              </div>
+              <div class="notif-list" id="notif-list">
+                <p class="notif-empty">Belum ada notifikasi.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-chip">
+            <span class="user-name" id="topbar-user-name">Regina Dwi Aulia</span>
+            <span class="user-avatar" id="topbar-user-avatar">RA</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Content Container -->
+      <main class="page-content" id="page-content">
+        <!-- Rendered dynamically by js/app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRMATION MODAL ================= -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Tutup">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-icon-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h2 class="modal-title" id="modal-title">Batalkan Verifikasi Membership</h2>
+      <p class="modal-subtitle" id="modal-subtitle">Yakin ingin membatalkan verifikasi membership?</p>
+      <p class="modal-desc" id="modal-desc">Proses verifikasi yang sedang berjalan akan dibatalkan dan Anda tidak akan terdaftar sebagai member.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="modal-cancel-btn">Batal</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm-btn">Ya, Batalkan Verifikasi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+$kind: http-request
+name: "[SUCCESS] Login Pengguna (regina22its) -> 200"
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "identifier": "regina22its",
+      "password": "password123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 OK', () => pm.response.to.have.status(200));
+      const json = pm.response.json();
+      if (json.data && json.data.accessToken) pm.collectionVariables.set('userToken', json.data.accessToken);
+    language: text/javascript
+order: 1000

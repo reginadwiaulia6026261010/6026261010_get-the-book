@@ -1,0 +1,7 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #10 Get Application Detail -> 200"
+url: "{{baseUrl}}/membership/applications/{{applicationId}}"
+method: GET
+headers:
+  Authorization: Bearer {{userToken}}
+order: 4000

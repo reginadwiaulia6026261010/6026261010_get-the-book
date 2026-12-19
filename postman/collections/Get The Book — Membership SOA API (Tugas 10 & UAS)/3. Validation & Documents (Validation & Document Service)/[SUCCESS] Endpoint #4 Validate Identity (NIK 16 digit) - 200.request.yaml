@@ -1,0 +1,15 @@
+$kind: http-request
+name: "[SUCCESS] Endpoint #4 Validate Identity (NIK 16 digit) -> 200"
+url: "{{baseUrl}}/membership/validation/identity"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "fullName": "Regina Dwi Aulia",
+      "nik": "1234567812345678"
+    }
+order: 1000

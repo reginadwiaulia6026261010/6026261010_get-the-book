@@ -1,0 +1,9 @@
+$kind: http-request
+name: "[FAILED] Endpoint #11 Akses Admin pakai Token User Biasa -> 403"
+url: "{{baseUrl}}/admin/membership/applications?status=PENDING"
+method: GET
+headers:
+  Authorization: Bearer {{userToken}}
+queryParams:
+  status: PENDING
+order: 2000

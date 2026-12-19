@@ -1,0 +1,25 @@
+$kind: http-request
+name: "[FAILED] Endpoint #8 Duplicate Application -> 409 Conflict"
+url: "{{baseUrl}}/membership/applications"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "identity": {
+        "fullName": "Regina Dwi Aulia",
+        "nik": "1234567812345678"
+      },
+      "documents": {
+        "ktpDocumentId": "{{ktpDocumentId}}",
+        "selfieKtpDocumentId": "{{selfieKtpDocumentId}}"
+      },
+      "consent": {
+        "isAgreed": true,
+        "agreedAt": "2026-12-15T10:00:00+07:00"
+      }
+    }
+order: 2000
