@@ -25,7 +25,11 @@ async function handleRequest(req, res) {
   }
 
   const parsedUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const pathname = parsedUrl.pathname;
+  let pathname = parsedUrl.pathname;
+  if (parsedUrl.searchParams.has("__path")) {
+    pathname = parsedUrl.searchParams.get("__path") || pathname;
+    parsedUrl.searchParams.delete("__path");
+  }
   const query = Object.fromEntries(parsedUrl.searchParams.entries());
 
   try {
